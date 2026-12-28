@@ -18,6 +18,7 @@ button:focus-visible,.btn:focus-visible{outline:3px solid var(--main)}
 progress{width:100%;height:8px;accent-color:var(--main)}
 .row{margin:18px 0}.bar{height:10px;border-radius:5px;background:var(--main)}
 nav{max-width:560px;margin:auto;padding:16px 20px 0}.home{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--main);text-decoration:none}
+h2{font-size:21px;margin:28px 0 8px}.g{margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.g b{color:var(--main)}
 </style>
 </head>
 <body>
@@ -55,16 +56,38 @@ function ask(){
  qs[i].forEach(([t,text])=>{const b=document.createElement("button");b.textContent=text;b.onclick=()=>{picks[i]=t;i++;i<30?ask():result()};app.append(b)});
  if(i){const b=document.createElement("button");b.textContent="上一題";b.onclick=()=>{i--;ask()};app.append(b)}
 }
+const guide=[
+["多說出來","每天說一句具體的稱讚或感謝","冷嘲熱諷、只挑毛病"],
+["專心陪伴","放下手機，留一段只給彼此的時間","心不在焉、臨時取消約定"],
+["用心準備","記住對方喜歡什麼，偶爾給個小驚喜","忘記重要日子、敷衍了事"],
+["動手幫忙","主動分擔一件對方覺得累的事","答應了卻沒做"],
+["靠近一點","出門前抱一下，走路時牽手（彼此自在為前提）","推開、長時間沒有接觸"]];
+const card=(k,h)=>`<div class="g"><b>${names[k]}｜${guide[k][0]}</b><br>可以做：${guide[k][1]}<br>要避免：${guide[k][2]}</div>`;
+function partner(list){
+ app.innerHTML=`<h1>這樣愛我，我最有感</h1>`+list.map(k=>card(k)).join("")+`<button class="go" id="t">我也來測</button>`;
+ document.getElementById("t").onclick=()=>{history.replaceState(null,"",location.pathname);home()};
+}
+async function share(list){
+ const url=location.origin+location.pathname+"#love="+list.join("-");
+ const text="我的愛之語是「"+list.map(k=>names[k]).join("、")+"」，點開看看怎麼愛我";
+ try{
+  if(navigator.share)await navigator.share({title:"這樣愛我",text,url});
+  else{await navigator.clipboard.writeText(text+" "+url);document.getElementById("sh").textContent="已複製，貼給另一半吧"}
+ }catch(e){}
+}
 function result(){
  const s=names.map((n,k)=>({k,n,v:picks.filter(p=>p===k).length})).sort((a,b)=>b.v-a.v);
  const top=s.filter(x=>x.v===s[0].v);
  app.innerHTML=`<p>你的主要愛之語</p><h1>${top.map(x=>x.n).join("、")}</h1>`+top.map(x=>`<p>${tips[x.k]}</p>`).join("")
  +s.map(x=>`<div class="row">${x.n}　${x.v} / 12<div class="bar" style="width:${x.v/12*100}%"></div></div>`).join("")
+ +`<button class="go" id="sh">分享給愛人：教你怎麼愛我</button><h2>五種愛之語一眼看懂</h2>`+names.map((n,k)=>card(k)).join("")
  +`<a class="btn go" href="https://lin.ee/x8zC7Sk">找長腿學姊Ava聊聊</a><button id="r">重新測驗</button>`;
  document.getElementById("r").onclick=home;
+ document.getElementById("sh").onclick=()=>share(top.map(x=>x.k));
  scrollTo(0,0);
 }
-home();
+const m=location.hash.match(/^#love=([0-4](-[0-4])*)$/);
+m?partner(m[1].split("-").map(Number)):home();
 </script>
 </body>
 </html>
