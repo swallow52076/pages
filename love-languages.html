@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>愛的五種語言測試</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#27243a;--sub:#6a6680;--main:#8a3b6b;--line:#dcd8e8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#191724;--card:#242133;--ink:#efecf7;--sub:#aaa5c0;--main:#e49ac4;--line:#3b3750;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:560px;margin:auto;padding:32px 20px}
+h1{font-size:30px;margin:0 0 8px;color:var(--main)}
+p{color:var(--sub)}
+button,.btn{display:block;width:100%;margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;text-decoration:none}
+.go{background:var(--main);border-color:var(--main);color:var(--bg);text-align:center;font-weight:700}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--main)}
+progress{width:100%;height:8px;accent-color:var(--main)}
+.row{margin:18px 0}.bar{height:10px;border-radius:5px;background:var(--main)}
+nav{max-width:560px;margin:auto;padding:16px 20px 0}.home{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--main);text-decoration:none}
+</style>
+</head>
+<body>
+<nav><a class="home" href="./">← 回首頁</a></nav>
+<main id="app"></main>
+<script>
+const names=["肯定的言語","精心時刻","接受禮物","服務行動","身體接觸"];
+const tips=[
+"真誠的稱讚和感謝最能打動你。可以請重要的人把欣賞說出口。",
+"專心的陪伴最讓你安心。可以約一段放下手機的相處時間。",
+"禮物代表「有把你放在心上」。價格不重要，心意才是重點。",
+"實際的幫忙就是愛。可以直接告訴對方，哪件事最想有人分擔。",
+"擁抱和牽手讓你感到靠近。在彼此自在的前提下多表達。"];
+const items=[
+["聽到對方稱讚我","收到鼓勵我的訊息","對方說「謝謝你」","聽到「我以你為榮」","對方在別人面前肯定我","收到手寫的真心話","低潮時聽到溫暖的話","對方說出欣賞我的地方","聽到「我很想你」","努力被對方說出來肯定","對方認真說「我愛你」","做錯事時聽到體諒的話"],
+["和對方好好聊天","一起散步，沒有人滑手機","對方特地空出時間給我","兩個人一起做一件事","對方專心聽我說完","安排只屬於我們的約會","一起去旅行","睡前分享今天發生的事","對方陪我做我喜歡的事","一起慢慢吃一頓飯","聊彼此的夢想","難過時對方留下來陪我"],
+["收到意外的小禮物","對方出門帶我愛吃的回來","生日收到用心挑的禮物","對方記得我想要什麼並買來","收到親手做的東西","紀念日有一份小驚喜","旅行帶回給我的紀念品","收到一束花","對方送我實用又貼心的物品","看到喜歡的東西就想到我","收到有意義的信物","辛苦一天後收到一杯飲料"],
+["對方主動分擔家事","忙碌時有人幫我處理雜事","生病時對方幫我準備餐點","壞掉的東西對方幫我修好","對方開車接送我","不用開口就有人幫忙","對方替我跑一趟腿","累的時候有人接手","對方陪我完成麻煩的手續","早上有人幫我準備早餐","對方記得幫我完成答應的事","對方幫我減輕壓力來源"],
+["得到一個大大的擁抱","走路時牽著手","坐著時靠在一起","對方輕拍我的肩膀","出門前的親吻","難過時被抱住","對方摸摸我的頭","幫我按摩痠痛的地方","看影片時依偎著","見面時先抱一下","聊天時對方握著我的手","睡前有人抱抱我"]];
+let qs,i,picks;
+const app=document.getElementById("app");
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function build(){
+ const used=[0,0,0,0,0];qs=[];
+ for(let r=0;r<3;r++)for(let a=0;a<5;a++)for(let b=a+1;b<5;b++)
+  qs.push(shuffle([[a,items[a][used[a]++]],[b,items[b][used[b]++]]]));
+ shuffle(qs);
+}
+function home(){
+ app.innerHTML=`<h1>愛的五種語言測試</h1><p>你最容易用哪一種方式感受到愛？共 30 題，每題選一個比較有感覺的，大約 5 分鐘。</p><button class="go" id="s">開始測驗</button><p>本測驗題目為自行撰寫，僅供自我探索，非官方版本，也不是專業心理評估。</p>`;
+ document.getElementById("s").onclick=()=>{build();i=0;picks=[];ask()};
+}
+function ask(){
+ app.innerHTML=`<progress max="30" value="${i}"></progress><p>第 ${i+1} / 30 題：哪一個讓你更感到被愛？</p>`;
+ qs[i].forEach(([t,text])=>{const b=document.createElement("button");b.textContent=text;b.onclick=()=>{picks[i]=t;i++;i<30?ask():result()};app.append(b)});
+ if(i){const b=document.createElement("button");b.textContent="上一題";b.onclick=()=>{i--;ask()};app.append(b)}
+}
+function result(){
+ const s=names.map((n,k)=>({k,n,v:picks.filter(p=>p===k).length})).sort((a,b)=>b.v-a.v);
+ const top=s.filter(x=>x.v===s[0].v);
+ app.innerHTML=`<p>你的主要愛之語</p><h1>${top.map(x=>x.n).join("、")}</h1>`+top.map(x=>`<p>${tips[x.k]}</p>`).join("")
+ +s.map(x=>`<div class="row">${x.n}　${x.v} / 12<div class="bar" style="width:${x.v/12*100}%"></div></div>`).join("")
+ +`<a class="btn go" href="https://lin.ee/x8zC7Sk">找長腿學姊Ava聊聊</a><button id="r">重新測驗</button>`;
+ document.getElementById("r").onclick=home;
+ scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
