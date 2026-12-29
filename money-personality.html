@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>金錢人格測驗</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#27243a;--sub:#6a6680;--main:#8a3b6b;--line:#dcd8e8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#191724;--card:#242133;--ink:#efecf7;--sub:#aaa5c0;--main:#e49ac4;--line:#3b3750;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:560px;margin:auto;padding:32px 20px}
+h1{font-size:30px;margin:0 0 8px;color:var(--main)}
+p{color:var(--sub)}
+button,.btn{display:block;width:100%;margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;text-decoration:none}
+.go{background:var(--main);border-color:var(--main);color:var(--bg);text-align:center;font-weight:700}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--main)}
+progress{width:100%;height:8px;accent-color:var(--main)}
+.row{margin:18px 0}.bar{height:10px;border-radius:5px;background:var(--main)}
+nav{max-width:560px;margin:auto;padding:16px 20px 0}.home{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--main);text-decoration:none}
+h2{font-size:21px;margin:28px 0 8px}.g{margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.g b{color:var(--main)}
+/* 金色主題 */
+:root{--bg:#f6c945;--card:#fffaf0;--ink:#3d2a05;--sub:#5c4108;--main:#7a4f00;--line:#c8931a;color-scheme:light}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0,#fff4bd 0,#f9d65c 40%,#dca42a 100%) fixed #f6c945}
+h1{font-size:34px;text-align:center;text-shadow:0 1px 0 #fff3b0}
+h1::before{content:"✦ 💰 ✦";display:block;font-size:24px}
+button,.btn,.g{box-shadow:0 6px 16px rgba(122,79,0,.22);border-width:1.5px}
+p{font-weight:500}
+.go{background:linear-gradient(135deg,#6b4300,#a87400 55%,#6b4300);border-color:#ffe38a;color:#fff8dc}
+progress{appearance:none;border:0;background:#fff4c4;border-radius:4px;overflow:hidden}
+progress::-webkit-progress-bar{background:#fff4c4}
+progress::-webkit-progress-value{background:#7a4f00}
+progress::-moz-progress-bar{background:#7a4f00}
+</style>
+</head>
+<body>
+<nav><a class="home" href="./">← 回首頁</a></nav>
+<main id="app"></main>
+<script>
+const T=[
+["安心守護型","存款讓你有安全感，花錢前會想很久。","穩健、有紀律、能存錢","怕風險而讓錢閒置","先訂好緊急預備金的金額，超過的部分再學習配置。"],
+["享受體驗型","錢是用來讓生活有感的。","懂生活、大方、行動快","衝動消費、月底吃緊","領到收入先自動轉存一筆，剩下的安心花。"],
+["機會冒險型","看到機會就想試，相信錢能滾錢。","敢嘗試、學得快","追高、押太重","投入前先寫下最多能賠多少。"],
+["溫暖付出型","常把錢花在家人朋友身上。","重情義、人緣好","不好意思拒絕、忘了自己","每月訂一個「幫人預算」，也留一份給自己。"],
+["隨緣放鬆型","不太想管錢，覺得夠用就好。","心態輕鬆、不易焦慮","帳目不清、拖延理財","先從每週看一次帳戶餘額開始。"]];
+const Q=`發薪水那天，你會|先存起來|犒賞自己|看有什麼可投資|想著要給家人什麼|沒特別想法
+突然多了一筆獎金|放進存款|安排旅行|拿去投資|請大家吃飯|放著再說
+看到很想要的東西|等幾天再決定|喜歡就買|想想它能不能增值|先想別人需不需要|有錢就買，沒錢就算了
+朋友找你投資|先擔心會賠|問能不能玩得開心|很有興趣想了解|怕拒絕傷感情|聽聽就好
+談到記帳|固定在記|記了會掃興|只看投資損益|常忘了自己幫人付的|從來沒記過
+朋友開口借錢|很謹慎，多半不借|手頭寬就借|問清楚用途和回報|很難拒絕|看當下心情
+聚餐結帳時|算清楚各付各的|想吃好一點，貴些沒關係|刷回饋最多的卡|搶著買單|別人說多少就多少
+對你來說錢代表|安全感|快樂|自由與機會|照顧人的能力|夠用就好
+遇到大筆支出|早有準備|先分期再說|調度其他資金|家人需要就付|到時候再想辦法
+逛特賣會時|只買清單上的|越逛越多|找可轉賣的好貨|幫家人朋友挑|跟著別人買
+想到退休|已經開始存|先活在當下|靠投資提早退休|擔心家人夠不夠|太遠了
+收到帳單|馬上繳清|看了有點心虛|先算資金怎麼排|先處理別人的需要|常拖到快到期
+股市大跌時|慶幸錢在存款|不太關心，照常生活|考慮進場|擔心身邊的人|不想看
+買保險你在意|保障夠不夠|有沒有附加好處|報酬率|能照顧到家人|別人推薦就好
+理財目標是|存到一筆安心錢|過想過的生活|資產倍增|讓重要的人過得好|還沒想過`.split("\n").map(l=>l.split("|"));
+const app=document.getElementById("app");let i,p,order;
+function home(){
+ app.innerHTML=`<h1>金錢人格測驗</h1><p>你和錢是什麼關係？共 15 題，憑直覺選。</p><button class="go" id="s">開始測驗</button><p>僅供自我探索，不是心理評估或投資建議。</p>`;
+ document.getElementById("s").onclick=()=>{i=0;p=[];ask()};
+}
+function ask(){
+ app.innerHTML=`<progress max="15" value="${i}"></progress><p>第 ${i+1} / 15 題</p><h2>${Q[i][0]}</h2>`;
+ [0,1,2,3,4].sort(()=>Math.random()-.5).forEach(k=>{const b=document.createElement("button");b.textContent=Q[i][k+1];b.onclick=()=>{p[i]=k;++i<15?ask():result()};app.append(b)});
+ if(i){const b=document.createElement("button");b.textContent="上一題";b.onclick=()=>{i--;ask()};app.append(b)}
+}
+function result(){
+ const n=T.map((t,k)=>p.filter(x=>x===k).length),max=Math.max(...n),top=T.filter((t,k)=>n[k]===max);
+ app.innerHTML=`<p>你的金錢人格</p><h1>${top.map(t=>t[0]).join("、")}</h1>`
+ +top.map(t=>`<div class="g">${t[1]}<br><b>優勢</b>：${t[2]}<br><b>盲點</b>：${t[3]}<br><b>下一步</b>：${t[4]}</div>`).join("")
+ +T.map((t,k)=>`<div class="row">${t[0]}　${n[k]} / 15<div class="bar" style="width:${n[k]/15*100}%"></div></div>`).join("")
+ +`<a class="btn go" href="https://lin.ee/x8zC7Sk">找長腿學姊Ava聊聊</a><a class="btn" href="asset-allocation.html">用我的數字試算現金流</a><button id="r">重新測驗</button>`;
+ document.getElementById("r").onclick=home;scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
